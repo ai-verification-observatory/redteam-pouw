@@ -2,7 +2,7 @@
 
 - Source: [pearl-research-labs/pearl](https://github.com/pearl-research-labs/pearl) (ISC), README read 2026-11-30; protocol paper: Komargodski and Weinstein, [Proofs of Useful Work from Arbitrary Matrix Multiplication](https://arxiv.org/abs/2504.09971)
 - Owner: Pearl Research Labs
-- Status: not started
+- Status: modelled; [hardness assumption: research plan](assumption.md)
 
 **Pearl is a live blockchain.** Nothing here touches its network, its nodes or its miners. Every experiment runs on our own copy of the code, offline.
 
