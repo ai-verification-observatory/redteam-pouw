@@ -23,14 +23,16 @@ Shared findings live in https://github.com/ai-verification-observatory/knowledge
 
 ## Commands
 
-None yet.
+Analysis scripts use the Python standard library only. Run each from the repository root with `python -I analysis/<name>.py` and commit its output next to it as `<name>.out`.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `README.md` | targets, adversary levels, open questions, rules, decisions |
-| `threat-models/` | adversary levels and shared assumptions |
+| `threat-models/` | adversary levels, requirements and shared assumptions |
+| `targets/<name>/REVIEW.md` | the security review of a target, in the format of the TPoW-v1 review |
+| `analysis/` | scripts that reproduce every number in a review, with their `.out` files |
 | `targets/<name>/` | one folder per scheme: its claim, threat model and status |
 | `bounds/` | one file per security bound, with its proof |
 | `attacks/` | one file per attack, with its cost and status |

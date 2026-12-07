@@ -52,7 +52,7 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 
 | # | Attack | Level | FP8 | KW | Evidence |
 |---|---|---|---|---|---|
-| 1 | Fast matrix multiplication | A2 | blocked on H100; works on B200 for exact hardware | blocked by overflow | `[draft]` |
+| 1 | Fast matrix multiplication | new chip | blocked on H100; works on B200 only for a new chip | blocked by overflow | `[draft]` |
 | 2 | Low-rank shortcut | A0 | fails (~3 ulp error) | n/a | `[estimate]` |
 | 3 | Approximation plus correction | A0 | fails | n/a | `[estimate]` |
 | 4 | Factors through the transcript | A0 | n/a | no gain | `[paper]` |
@@ -64,7 +64,7 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 | 10 | Rotation variant | A0 | n/a | broken | private communication |
 
 1. **Fast matrix multiplication** (Strassen and other bilinear schemes).
-   - FP8: on H100 the accumulator truncates to 13 bits in groups of 32, and the truncation table has rank 108 of 127, so rewriting a group sum bilinearly costs about 100 products instead of 1: blocked. On B200 the accumulator keeps 25 bits, the group sums become exact, and Strassen works again, for hardware that can do the exact arithmetic (a custom chip, not a GPU).
+   - FP8: on H100 the accumulator truncates to 13 bits in groups of 32, and the truncation table has rank 108 of 127, so rewriting a group sum bilinearly costs about 100 products instead of 1: blocked. On B200 the accumulator keeps 25 bits, the group sums become exact, and Strassen works again, for hardware that can do the exact arithmetic. On existing hardware this loses (FP64 units are about 30 times slower than FP8 on H100), so only a new chip gains (labelled *new chip*, `README.md` decision of 2026-12-07).
    - KW: sums of 8-bit operands need 9 bits and overflow a quarter of the time; correcting costs more than it saves (the argument TPoW makes for its own INT8 function).
 2. **Low-rank shortcut:** compute the three terms that involve the noise factors cheaply, drop the product of the two rounding errors.
    - FP8: the dropped term is about $u^2$ times the output, with $u \approx 0.02$ the relative rounding error of FP8 at the noise scale. That is about 3 units in the last place of the output, so nearly every entry comes out wrong.
@@ -103,7 +103,7 @@ Ordered by information gained per unit of effort.
 
 - **The scheme.** FP8 (the format production inference uses, nothing proved) or KW (a trivial bound of $1/r$, the algorithm forced by hashing the transcript). The FP8 checker must replay the H100 accumulation bit for bit; KW needs exact integer products and the transcript hash.
 - **A reference checker.** The emulator of step 1, cross-checked against Pearl's verifier.
-- **A scoring rule.** Score = time of the bit-exact noised product divided by time of a generic FP8 product of the same shape (cuBLAS or CUTLASS baseline), on the same GPU. The honest overhead, of order $r/k$, is fixed in advance; an attack counts only if it beats the honest ratio by more than $\varepsilon$. Several values of $r$ and $k$ are posted, so that attacks that win only in some regime (attack 5) are tested where they can win.
+- **A scoring rule.** Score = time of the bit-exact noised product divided by time of a generic FP8 product of the same shape (cuBLAS or CUTLASS baseline), on the same GPU. The honest overhead, of order $r/k$, is fixed in advance; an attack counts only if it beats the honest ratio by more than $\varepsilon$. Several values of $r$ and $k$ are posted, so that attacks that win only in some regime (attack 5) are tested where they can win. Posted shapes must be compute-bound: a single verification tile ($|I_A| = 4$, $|I_B| = 16$, $k = 2^{16}$) does about 3 MACs per byte read, far below the H100 roofline knee, and timing it would score memory layout, not arithmetic.
 - **Seed reuse as a track parameter.** One track with a fresh seed per product, one with a seed reused over $N$ products. This turns the preprocessing question (attack 8) into a measurement.
 
 Step 2 runs alongside: each priced attack class gives competitors a starting direction and the posted parameters a reason. The main cost is engineering. TPoW's harness scores a hash-like function, and adapting it to a bit-exact matrix product with a replayed accumulation rule is the bulk of the work.
