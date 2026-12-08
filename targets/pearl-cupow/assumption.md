@@ -52,7 +52,7 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 
 | # | Attack | Level | FP8 | KW | Evidence |
 |---|---|---|---|---|---|
-| 1 | Fast matrix multiplication | new chip | blocked on H100; works on B200 only for a new chip | blocked by overflow | `[draft]` |
+| 1 | Fast matrix multiplication | new chip; A1 for KW | blocked on H100; works on B200 only for a new chip | one level fits INT8 at zero inputs; loses at deployed rank | `[draft]`, `[estimate]` |
 | 2 | Low-rank shortcut | A0 | fails (~3 ulp error) | n/a | `[estimate]` |
 | 3 | Approximation plus correction | A0 | fails | n/a | `[estimate]` |
 | 4 | Factors through the transcript | A0 | n/a | no gain | `[paper]` |
@@ -65,7 +65,7 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 
 1. **Fast matrix multiplication** (Strassen and other bilinear schemes).
    - FP8: on H100 the accumulator truncates to 13 bits in groups of 32, and the truncation table has rank 108 of 127, so rewriting a group sum bilinearly costs about 100 products instead of 1: blocked. On B200 the accumulator keeps 25 bits, the group sums become exact, and Strassen works again, for hardware that can do the exact arithmetic. On existing hardware this loses (FP64 units are about 30 times slower than FP8 on H100), so only a new chip gains (labelled *new chip*, `README.md` decision of 2026-12-07).
-   - KW: sums of 8-bit operands need 9 bits and overflow a quarter of the time; correcting costs more than it saves (the argument TPoW makes for its own INT8 function).
+   - KW: the argument TPoW makes for its own INT8 function (sums of 8-bit operands overflow, correcting costs more than it saves) does not hold for Pearl's V3. Inputs are range-checked to $[-64, 64]$ only and the noise lies in $[-63, 63]$, so with zero inputs a sum of two noised entries lies in $[-126, 126]$: one Strassen level never overflows INT8; a second overflows in 1.2% of entries, and with inputs uniform on $[-64, 64]$ one level overflows in 4.3%. Whether the level pays is a budget question: it saves $r/8$ tensor-core MACs per output entry per $r$-block, and the hashed transcript costs about 1.25 extra INT32 additions per entry per block on the CUDA cores. On H100 (tensor INT8 about 59 times CUDA INT32, units assumed to overlap) Strassen is 4% slower than honest at $r = 128$ and up to $8/7$ faster above $r pprox 150$. Pearl's rank penalty credits $128/r$ per MAC, so at $r = 256$ Strassen earns 0.57 of the honest rate at $r = 128$: no gain on mainnet. A verification scheme with large $r$ and no penalty would concede up to 12.5% unless it constrains inputs ([`pearl_v3_strassen_int8.py`](../../analysis/pearl_v3_strassen_int8.py)).
 2. **Low-rank shortcut:** compute the three terms that involve the noise factors cheaply, drop the product of the two rounding errors.
    - FP8: the dropped term is about $u^2$ times the output, with $u \approx 0.02$ the relative rounding error of FP8 at the noise scale. That is about 3 units in the last place of the output, so nearly every entry comes out wrong.
    - KW: not applicable, integer arithmetic has no rounding term.

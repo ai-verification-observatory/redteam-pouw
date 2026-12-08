@@ -1,0 +1,37 @@
+Part 1. Overflow of Strassen operand sums in INT8 (exact)
+noise entry support (-63, 63)
+  zero inputs (A = B = 0, admitted by V3)
+    noised entry support (-63, 63), P(outside INT8) = 0
+    level 1 (sum of 2): support (-126, 126), P(overflow) = 0
+    level 2 (sum of 4): support (-252, 252), P(overflow) = 0.0123
+  inputs uniform on [-8, 8]
+    noised entry support (-71, 71), P(outside INT8) = 0
+    level 1 (sum of 2): support (-142, 142), P(overflow) = 1.36e-05
+    level 2 (sum of 4): support (-284, 284), P(overflow) = 0.0142
+  inputs uniform on [-64, 64]
+    noised entry support (-127, 127), P(outside INT8) = 0
+    level 1 (sum of 2): support (-254, 254), P(overflow) = 0.0428
+    level 2 (sum of 4): support (-508, 508), P(overflow) = 0.162
+
+Part 2. One Strassen level, zero inputs, H100 [estimate]
+tensor INT8 MAC/s 9.9e+14, CUDA INT32 op/s 1.67e+13, ratio 59.2
+  shared-product trick (+1.25 CUDA ops per entry per block)
+    r     speedup at same r   credit rate vs honest r=128
+    128   0.955               0.955
+    256   1.143               0.571
+    512   1.143               0.286
+    1024  1.143               0.143
+    break-even r (Strassen faster than honest at same r): 152
+  plain Strassen (+2.0 CUDA ops per entry per block)
+    r     speedup at same r   credit rate vs honest r=128
+    128   0.718               0.718
+    256   1.143               0.571
+    512   1.143               0.286
+    1024  1.143               0.143
+    break-even r (Strassen faster than honest at same r): 203
+
+Sensitivity: break-even r against the tensor/CUDA throughput ratio (shared-product trick)
+  ratio  15: break-even r = 39
+  ratio  30: break-even r = 77
+  ratio  59: break-even r = 152
+  ratio 120: break-even r = 309
