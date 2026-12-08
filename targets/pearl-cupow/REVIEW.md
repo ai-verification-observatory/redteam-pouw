@@ -27,7 +27,7 @@ For compute verification the accounting question matters more than the work ques
 | F5 | Medium | R3, R5 | The B-side noise and $\tilde B$ are public before $A$ is committed and reused for up to 4 blocks; Assumption 1 allows no preprocessing and no adaptive $A$ | `[code review]`, `[draft]` | Open |
 | F6 | Low (new chip), none (existing hardware) | R9 | On a 25-bit accumulator (B200) bit-exactness no longer blocks fast matrix multiplication | `[draft]` | Open |
 | F11 | Medium | R7, R9 | The prover picks the device semantics (H100 or B200) per proof, and with it $W$ and the noise-to-signal ratio | `[code review]` | Open; gives any prover $\delta = 1/2$ instead of 1 |
-| F7 | Low (new chip) | R3 | The input policy concedes up to about 7% to a sparsity-exploiting ASIC | `[code review]`, `[draft]` | Open |
+| F7 | Low (new chip) | R3 | The input policy concedes up to about 8% to a sparsity-exploiting ASIC | `[code review]`, `[draft]` | Open |
 | F8 | Info | R3 | The three-term low-rank decomposition is not bit-exact in FP8 or BF16 | `[estimate]` | To confirm by experiment E2 (§7) |
 | F9 | Info | R7 | V3: prover-chosen noise rank was exploited and penalised by soft fork; V4 fixes $r = 32$ | `[code review]` | Fixed upstream; rationale undocumented |
 | F10 | Info | R8 | No device-product specification for BF16, the arena's format | `[paper]` | Open; experiment E1 (§7) |
@@ -158,7 +158,7 @@ In mode C the prover must commit to every tile before the audit, so selection bu
 Assumption 1 is stated for $A = B = 0$. In verified inference the prover chooses $A$ (activations) and, in Pearl, $B$ as well. In V4, security against planted structure rests on the jackpot policy (§4) with heuristic constants; the code has already dropped one of the whitepaper's checks (tamed products) and changed two constants. V3 has no policy: zero or structured inputs pass, and security rests on hashing the block partial sums. Two consequences for V4:
 
 - **Adaptive $A$** `[draft]`. Since $U_A = \mathrm{col}(F^A)$ is known before $A$ is committed, the prover may take $A_t = \lambda_t e'_t (F^A)^\top$. The pre-quantization operand is then again exactly rank $r$, with a known component of twice the scale of the random one. The policy checks per-entry statistics and nothing relative to $U_A$, so it cannot see this. No speedup is known from it, but Assumption 1 does not cover it.
-- **Conceded slack** `[draft]`. The policy allows up to 1/64 near-predictable entries and 1/20 skippable summands on purpose (whitepaper: 1/16). A device that exploits unstructured sparsity may gain up to about $1/64 + 1/20 \approx 6.6\%$. That gain needs a new chip, not a GPU; for mining it is of the order of the margins Basu reports.
+- **Conceded slack** `[draft]`. The policy allows up to 1/64 near-predictable entries and 1/20 skippable summands on purpose (whitepaper: 1/16). A device that exploits unstructured sparsity may gain up to about $1 - (63/64)^2 + 1/20 \approx 8.1\%$, counting dead entries on both sides ([`pearl_input_choice.py`](../../analysis/pearl_input_choice.py)). That gain needs a new chip, not a GPU; for mining it is of the order of the margins Basu reports.
 
 ## 6. Accounting soundness
 

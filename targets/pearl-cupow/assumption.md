@@ -60,7 +60,7 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 | 6 | Lookup tables | A0 | open | open | open; failed for TPoW |
 | 7 | Easy tiles, seed grinding | A0, A1 | no method known | same | `[draft]` |
 | 8 | Preprocessing revealed noise | A0 | open | open | `[code review]` |
-| 9 | Inputs chosen by the prover | A1 | open, partly live | open, no checks | `[code review]`, `[draft]` |
+| 9 | Inputs chosen by the prover | A1 | slack up to 8.1% for a new chip; adaptive $A$ open | zero inputs: at most 3.1% for a new chip, Strassen as in 1 | `[code review]`, `[estimate]` |
 | 10 | Rotation variant | A0 | n/a | broken | private communication |
 
 1. **Fast matrix multiplication** (Strassen and other bilinear schemes).
@@ -84,8 +84,8 @@ Status today. "FP8" is Pearl's Assumption 1 and "KW" the Komargodski–Weinstein
 8. **Preprocessing of revealed noise** and the fixed operand, amortised over every product that uses the same seed.
    - Both: open, how much can be saved per product as a function of how many products share a seed. In Pearl today the noised $B$ is also public before $A$ is committed, which verifier-chosen seeds remove.
 9. **Inputs chosen by the prover.**
-   - FP8: the prover can place $A$ inside the known noise subspace; the input checks see per-entry statistics only and cannot detect this. They also deliberately allow some predictable entries and skippable terms, worth up to about 6.6% to a chip that skips zeros.
-   - KW: no input checks at all: zero and structured inputs are accepted.
+   - FP8: the prover can place $A$ inside the known noise subspace; the input checks see per-entry statistics only and cannot detect this. No speedup from it is known. The checks also deliberately concede slack: at most 1/64 dead entries per side ($|X| \ge 8\delta$ times the row RMS, with $\delta = 1$ on H100 and $1/2$ on B200) and at most 1/20 skippable summands. Summands touching a dead entry or skippable make up at most 8.1%, an upper bound for a chip that can skip unstructured summands. A GPU gains nothing from it: a dead entry still carries noise up to 1/8 of its size, so its FP8 code stays random, and which summands the accumulator drops depends on the noise.
+   - KW: no input checks at all: zero and structured inputs are accepted. The noise of $A$ is fixed by the commitment of $A$, so inputs cannot cancel it, and a noised entry is zero with probability at most 1/64, reached at zero input. A chip that skips zero operands therefore saves at most 3.1% of the MACs. Existing tensor cores skip only 2:4 structured zeros; a group of four noised operands has two zeros with probability $1.4 \cdot 10^{-3}$. Zero inputs also let one Strassen level run in INT8 (attack 1), which loses at the deployed rank ([`pearl_input_choice.py`](../../analysis/pearl_input_choice.py)).
 10. **Rotation variant** of the KW scheme (their App. A).
     - KW: the original version is broken (unpublished note by Ondřej Kubů, confirmed by Omri Weinstein in private communication). An alternative version is not worked out. A related idea, a verifier-seeded rotation of the residual stream folded into the weights to scramble structure the prover hid in them, is Cankaya's defence for memory accounting ([Cankaya 2026](https://lucidcomputing.substack.com/p/forcing-memory-use-in-ai-inference)); whether it carries over to the noised product is open.
 
