@@ -100,6 +100,7 @@ Every choice of target, adversary level and proof standard lands here, with its 
 | 2026-11-30 | Theory first; agentic attacks follow from the attack trees | Domain experts steer the red team designs; the same material is the foundation for agentic red teaming |
 | 2026-12-03 | First target: Pearl cuPOW. Reviews follow the TPoW-v1 security review: requirements, shortcut classes priced against the hardware, verification soundness, findings with evidence labels, scripts that reproduce every number | Pearl is the only deployed matmul PoUW; TPoW's review is the closest existing model for a primitive meant for compute verification |
 | 2026-12-07 | Designing or fabricating a chip is not part of any adversary level. Attacks that need a new chip stay in the reviews, labelled *new chip* next to their level and severity | A new chip takes years to design and fabricate, so whether these attacks matter depends on how long the protocol is to run (for example, only the first phase of a pause). The label lets each use decide |
+| 2026-12-09 | Offline measurements on a pinned local copy of a target's open-source code count as analysis, not as an attack under rule 4. They go in `analysis/` with a reproduce recipe; the Python part stays standard library | The Pearl V4 measurement (attacks 2 and 3) needs Pearl's own operand construction and H100 replay, which exist only in its Rust code. It touches no live service and no one's data |
 
 ## Repository
 
