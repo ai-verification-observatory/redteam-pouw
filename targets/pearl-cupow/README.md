@@ -2,7 +2,8 @@
 
 - Source: [pearl-research-labs/pearl](https://github.com/pearl-research-labs/pearl) (ISC), README read 2026-11-30; protocol paper: Komargodski and Weinstein, [Proofs of Useful Work from Arbitrary Matrix Multiplication](https://arxiv.org/abs/2504.09971)
 - Owner: Pearl Research Labs
-- Status: not started
+- Status: modelled; [security review, pass 0](REVIEW.md); [hardness assumption: research plan](assumption.md)
+- Related work: Clinton Visaya's experimental plan for a BF16 variant in the SASH arena (draft, 30 Nov 2026), summarised in [REVIEW.md §7](REVIEW.md#7-experiments-in-the-sash-arena-clinton-visayas-plan)
 
 **Pearl is a live blockchain.** Nothing here touches its network, its nodes or its miners. Every experiment runs on our own copy of the code, offline.
 
@@ -25,7 +26,7 @@ To write. The protocol's own adversary is a miner trying to win blocks cheaply. 
 
 ## Bounds
 
-None yet.
+None yet. Findings F1 to F11 are in [REVIEW.md](REVIEW.md).
 
 ## Attacks
 

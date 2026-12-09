@@ -17,7 +17,7 @@ Empirical red teaming finds the attacks someone thought of. A bound says no atta
 
 ## Status
 
-Scaffold. No targets are analysed yet. The [open questions](#open-questions) are answered first. The foundation is Ondřej Kubů's survey, [Proof of useful work for verifying AI treaties](https://ondrejkubu.github.io/writing/pouw-verification.html).
+First review in progress: [Pearl cuPOW, pass 0](targets/pearl-cupow/REVIEW.md), in the format of the [TPoW-v1 security review](https://github.com/Lucid-Computing/autoresearch-challenge-tpow/blob/main/docs/SECURITY-REVIEW.md). Every review checks its target against the requirements in [`threat-models/requirements.md`](threat-models/requirements.md). The foundation is Ondřej Kubů's survey, [Proof of useful work for verifying AI treaties](https://ondrejkubu.github.io/writing/pouw-verification.html).
 
 ## Contents
 
@@ -37,7 +37,7 @@ One folder per target under [`targets/`](targets). Each starts from [`templates/
 | Target | Claim it makes | First questions | Note |
 |---|---|---|---|
 | [SASH VerificationArena](targets/sash-verification-arena/README.md): memory and link exhaustion | a GPU running verified inference has too little free memory and inbound bandwidth left to train usefully | security bound for the memory encoding; how much of the 36x and 100x slowdowns survives a stronger adversary | [repo](https://github.com/sg-ai-safety-hub/verification-arena) |
-| [Pearl cuPOW](targets/pearl-cupow/README.md) | matrix multiplications from real inference double as proof of work | does the proof bind to the inference that was served; overhead, slack against peak, verifier cost; quantised layers against bit-exact bf16 | [repo](https://github.com/pearl-research-labs/pearl) |
+| [Pearl cuPOW](targets/pearl-cupow/README.md) | matrix multiplications from real inference double as proof of work | does the proof bind to the inference that was served; overhead, slack against peak, verifier cost; quantised layers against bit-exact bf16 | [review, pass 0](targets/pearl-cupow/REVIEW.md) · [repo](https://github.com/pearl-research-labs/pearl) |
 | [Proof of work filler primitive](targets/pow-filler-primitive/README.md) | a hash-like function, fast on GPU and slow on CPU, fills unused capacity at a known throughput ceiling | preimage resistance; no algebraic or structural shortcut; how tight the per-chip ceiling is | design linked by its maintainer |
 
 ## Adversary levels
@@ -66,7 +66,7 @@ Each answer becomes its own section of this README.
 
 | # | Question | What the answer must say | Answer |
 |---|---|---|---|
-| 1 | First target | Which target and which claim, at which adversary level. | open |
+| 1 | First target | Which target and which claim, at which adversary level. | Pearl cuPOW: does certified work bound what the chip did and bind to declared inference, at A0 to A2, verifier V-remote ([review](targets/pearl-cupow/REVIEW.md)) |
 | 2 | Proof standard | When a bound counts: a written proof reviewed by a second person, a proof sketch, or a machine-checked proof. | open |
 | 3 | Hand-off to agents | What an engagement for the agentic red team must contain: scope, attack tree, success test. | open |
 | 4 | Human experiments | Which A1 and A2 attacks are worth running on real hardware, on which machines, and how far in advance they are booked. | open |
@@ -98,6 +98,9 @@ Every choice of target, adversary level and proof standard lands here, with its 
 | Date | Decision | Why |
 |---|---|---|
 | 2026-11-30 | Theory first; agentic attacks follow from the attack trees | Domain experts steer the red team designs; the same material is the foundation for agentic red teaming |
+| 2026-12-03 | First target: Pearl cuPOW. Reviews follow the TPoW-v1 security review: requirements, shortcut classes priced against the hardware, verification soundness, findings with evidence labels, scripts that reproduce every number | Pearl is the only deployed matmul PoUW; TPoW's review is the closest existing model for a primitive meant for compute verification |
+| 2026-12-07 | Designing or fabricating a chip is not part of any adversary level. Attacks that need a new chip stay in the reviews, labelled *new chip* next to their level and severity | A new chip takes years to design and fabricate, so whether these attacks matter depends on how long the protocol is to run (for example, only the first phase of a pause). The label lets each use decide |
+| 2026-12-09 | Offline measurements on a pinned local copy of a target's open-source code count as analysis, not as an attack under rule 4. They go in `analysis/` with a reproduce recipe; the Python part stays standard library | The Pearl V4 measurement (attacks 2 and 3) needs Pearl's own operand construction and H100 replay, which exist only in its Rust code. It touches no live service and no one's data |
 
 ## Repository
 

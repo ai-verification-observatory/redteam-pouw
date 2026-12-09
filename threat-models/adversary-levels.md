@@ -31,6 +31,8 @@ A1, plus physical access to the hardware.
 - Interposes on PCIe, NVLink or network links.
 - Modifies firmware, drivers or clocks.
 
+**New chips.** No level includes designing or fabricating a chip. An attack that needs one is labelled *new chip* (`README.md`, decision of 2026-12-07). Existing hardware with other arithmetic, such as FPGAs or FP64 units, counts as A1 when rented and as A2 when added to the prover machine.
+
 ## Verifier placement
 
 A separate axis. Each claim also says where the verifier runs:

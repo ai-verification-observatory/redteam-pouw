@@ -1,0 +1,16 @@
+Route 2. Zero operands on V3 (exact)
+  zero inputs: P(noised entry = 0) = 0.01562, P(product has a zero factor) = 0.0310
+  inputs uniform on [-64, 64]: P(noised entry = 0) = 0.00775, P(product has a zero factor) = 0.0154
+  P(a + n = 0) is largest at a = 0: 0.01562 = 1/64; no input does better, so zero skipping gains at most 3.10% of the MACs, on a new chip
+
+Route 3. 2:4 structured sparsity on existing tensor cores, zero inputs (exact)
+  P(a group of 4 noised operands has >= 2 zeros) = 1.43e-03
+  a whole 2:4 tile row of k = 4096 (1024 groups) qualifies with P = 10^-2912
+
+Route 4. V4 policy slack, upper bounds on summands an input choice can shape
+  dead entries per side <= 0.0156; summands touching a dead entry <= 0.0310
+  skippable summands <= 0.0500
+  union bound, dead factor or skippable: <= 0.0810
+  as in REVIEW F7 (1/64 + 1/20): 0.0656
+  H100: delta = 1.0, dead means |X| >= 8 x row RMS, noise at a dead entry <= 1/8 of its size, so its FP8 code is still random (E4M3 relative ulp 1/16 to 1/8); window W = 13
+  B200: delta = 0.5, dead means |X| >= 4 x row RMS, noise at a dead entry <= 1/8 of its size, so its FP8 code is still random (E4M3 relative ulp 1/16 to 1/8); window W = 25

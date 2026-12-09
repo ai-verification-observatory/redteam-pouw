@@ -1,0 +1,36 @@
+Pearl V4 (FP8, H100): does the low-rank shortcut reproduce the device product?
+Dumps are deterministic: rerun analysis/pearl_v4_dump with the meta.json parameters.
+
+== dump_zero_k1024: setting zero, H100, m = 128, n = 128, k = 1024, r = 32, seed 1 (Pearl 5bae0e8)
+RMS of R_A relative to A', per row: median 0.0304, 90% 0.0317, max 0.0326
+Output entries: 16384
+Exact real product P reproduces D: 6 of 16384 (0.0%)
+  |P - D| in FP32 ulps of D: median 1.68e+03, 90% 1.04e+04, max 1.48e+07
+Three-term shortcut T reproduces D: 0 of 16384 (0.0%)
+  |T - D| in FP32 ulps of D: median 1.1e+04, 90% 7.12e+04, max 7.95e+07
+Dropped term R_A R_B^T in FP32 ulps of D: median 1.09e+04, 90% 7.08e+04, max 8.32e+07
+Dropped term in units of 2^-13 |D| (the H100 window's 13 fractional bits): median 7.46, 90% 47.8, max 8.12e+04
+  below half an FP32 ulp (dropping it changes nothing even against P): 2 of 16384 (0.0%)
+
+== dump_zero_k4096: setting zero, H100, m = 64, n = 64, k = 4096, r = 32, seed 1 (Pearl 5bae0e8)
+RMS of R_A relative to A', per row: median 0.0303, 90% 0.0308, max 0.0311
+Output entries: 4096
+Exact real product P reproduces D: 0 of 4096 (0.0%)
+  |P - D| in FP32 ulps of D: median 1.83e+03, 90% 1.19e+04, max 7.39e+07
+Three-term shortcut T reproduces D: 1 of 4096 (0.0%)
+  |T - D| in FP32 ulps of D: median 1.12e+04, 90% 7.76e+04, max 1.61e+08
+Dropped term R_A R_B^T in FP32 ulps of D: median 1.13e+04, 90% 7.91e+04, max 2.35e+08
+Dropped term in units of 2^-13 |D| (the H100 window's 13 fractional bits): median 7.71, 90% 52.8, max 2.29e+05
+  below half an FP32 ulp (dropping it changes nothing even against P): 0 of 4096 (0.0%)
+
+== dump_random_k1024: setting random, H100, m = 128, n = 128, k = 1024, r = 32, seed 1 (Pearl 5bae0e8)
+RMS of R_A relative to A', per row: median 0.028, 90% 0.0292, max 0.0297
+Output entries: 16384
+Exact real product P reproduces D: 4 of 16384 (0.0%)
+  |P - D| in FP32 ulps of D: median 1.48e+03, 90% 9.32e+03, max 1.64e+07
+Three-term shortcut T reproduces D: 0 of 16384 (0.0%)
+  |T - D| in FP32 ulps of D: median 9.57e+03, 90% 6.14e+04, max 3.23e+08
+Dropped term R_A R_B^T in FP32 ulps of D: median 9.34e+03, 90% 6.08e+04, max 3.26e+08
+Dropped term in units of 2^-13 |D| (the H100 window's 13 fractional bits): median 6.46, 90% 40.7, max 2.03e+05
+  below half an FP32 ulp (dropping it changes nothing even against P): 0 of 16384 (0.0%)
+
