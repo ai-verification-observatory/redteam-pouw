@@ -191,7 +191,7 @@ Clinton's plan (draft, 30 Nov 2026) studies a BF16 variant of Assumption 1, sinc
 | Exp. | What it measures | Finding | Comment |
 |---|---|---|---|
 | E1 | the BF16 device product on the arena's GPU | F10 | prerequisite for any bit-exact tile check; start from Hawkeye, measure if it does not cover BF16 |
-| E2 | whether the three cheap terms reproduce the device product | F8 | the estimate in §5.3 predicts failure on nearly every entry, by about 20 output ulps; the plan's comparison against a 13-bit truncation uses the FP8 rule, and E1 fixes the right one. A CPU emulation at $k = 2^{10}$ settles it |
+| E2 | whether the three cheap terms reproduce the device product | F8 | the estimate in §5.3 predicts failure on nearly every entry, by about 20 output ulps; the plan's comparison against a 13-bit truncation uses the FP8 rule, and E1 fixes the right one. A CPU run at $k = 2^{10}$ settles the FP8 case: Pearl's verifier already emulates the H100 and B200 products bit for bit (`zk-pow/src/v4/api/utils.rs`), see `assumption.md` §4 step 1 |
 | E3 | the decomposition under memory exhaustion | new | worth running only if E2 finds a bit-exact route; otherwise there is nothing to save memory on |
 | E4 | committing to factors instead of tiles under link exhaustion | F1 | a commitment to factors is not a commitment to the computed product, so audits on it check the prover's arithmetic, not the device's work |
 | E5 | the FP8 path | F6, F8 | the setting of Pearl's own assumption |
