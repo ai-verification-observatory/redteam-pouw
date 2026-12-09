@@ -28,7 +28,7 @@ For compute verification the accounting question matters more than the work ques
 | F6 | Low (new chip), none (existing hardware) | R9 | On a 25-bit accumulator (B200) bit-exactness no longer blocks fast matrix multiplication | `[draft]` | Open |
 | F11 | Medium | R7, R9 | The prover picks the device semantics (H100 or B200) per proof, and with it $W$ and the noise-to-signal ratio | `[code review]` | Open; gives any prover $\delta = 1/2$ instead of 1 |
 | F7 | Low (new chip) | R3 | The input policy concedes up to about 8% to a sparsity-exploiting ASIC | `[code review]`, `[draft]` | Open |
-| F8 | Info | R3 | The three-term low-rank decomposition is not bit-exact in FP8 or BF16 | `[estimate]` | To confirm by experiment E2 (§7) |
+| F8 | Info | R3 | The three-term low-rank decomposition is not bit-exact in FP8 or BF16 | FP8: `[measured]`; BF16: `[estimate]` | FP8 confirmed by E2 on Pearl's H100 emulation (§5.3); BF16 open |
 | F9 | Info | R7 | V3: prover-chosen noise rank was exploited and penalised by soft fork; V4 fixes $r = 32$ | `[code review]` | Fixed upstream; rationale undocumented |
 | F10 | Info | R8 | No device-product specification for BF16, the arena's format | `[paper]` | Open; experiment E1 (§7) |
 
@@ -132,7 +132,7 @@ $$Q(N_A)\,Q(N_B)^\top = N_A N_B^\top + N_A R_B^\top + R_A N_B^\top + R_A R_B^\to
 
 The first three terms cost a fraction of order $2r/k + r/m + r/n$ of the naive product through the rank-$r$ factors, about 6% at $k = 1024$. Everything turns on $R_A R_B^\top$, the product of two full-rank rounding-error matrices.
 
-**The three-term shortcut is not bit-exact** `[estimate]`. Let $u$ be the RMS relative rounding error of the input format at noise scale. The entries of $R_A R_B^\top$ are then about $u^2$ times the entries of the product. A shortcut that drops the fourth term reproduces the device output only on entries where an error of that size does not cross a truncation boundary of resolution $2^{-W}$ relative.
+**The three-term shortcut is not bit-exact** (FP8 `[measured]`, BF16 `[estimate]`). Measured on Pearl's H100 emulation, the shortcut reproduces at most 1 of 4,096 to 16,384 output entries, and even the exact real product at most 6 of 16,384: the H100 truncates each product to its group's window before summing ([`pearl_v4_lowrank.py`](../../analysis/pearl_v4_lowrank.py); details in `assumption.md`, attack 2). The estimate follows. Let $u$ be the RMS relative rounding error of the input format at noise scale. The entries of $R_A R_B^\top$ are then about $u^2$ times the entries of the product. A shortcut that drops the fourth term reproduces the device output only on entries where an error of that size does not cross a truncation boundary of resolution $2^{-W}$ relative.
 
 | Format | $u$ at RMS 58 | $u^2$ | Output resolution | Gap in output ulps |
 |---|---|---|---|---|
